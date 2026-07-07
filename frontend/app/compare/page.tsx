@@ -1,0 +1,5 @@
+import { api, latestReport, Project } from '../../lib/api';
+export default async function Compare() {
+  const projects = await api<Project[]>('/projects').catch(() => []);
+  return <div className="space-y-6"><h1 className="text-3xl font-bold">Compare niches</h1><div className="card overflow-x-auto"><table className="w-full text-left text-sm"><thead className="text-slate-400"><tr><th>Niche</th><th>Opportunity</th><th>Confidence</th><th>Demand</th><th>Purchase intent</th><th>Digital fit</th><th>Expansion</th><th>Ease</th><th>Sources</th></tr></thead><tbody>{projects.map(p => <tr key={p.id} className="border-t border-slate-800"><td className="py-3 font-semibold">{p.niche_name}</td><td>{latestReport(p)?.opportunity_score ?? '—'}</td><td>{p.signal?.confidence_score ?? '—'}</td><td>{p.signal?.proven_demand ?? '—'}</td><td>{p.signal?.purchase_intent ?? '—'}</td><td>{p.signal?.digital_product_fit ?? '—'}</td><td>{p.signal?.product_expansion ?? '—'}</td><td>{p.signal?.ease_of_entry ?? '—'}</td><td>{p.sources.length}</td></tr>)}</tbody></table></div></div>;
+}

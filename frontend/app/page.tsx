@@ -1,0 +1,7 @@
+import Link from 'next/link';
+import { api, latestReport, Project } from '../lib/api';
+
+export default async function Dashboard() {
+  const projects = await api<Project[]>('/projects').catch(() => []);
+  return <div className="space-y-6"><div className="flex items-center justify-between"><div><h1 className="text-3xl font-bold">Niche Research Dashboard</h1><p className="text-slate-400">Track Opportunity Scores for simple digital product niches.</p></div><Link className="btn" href="/projects/new">Launch research</Link></div><div className="card overflow-x-auto"><table className="w-full text-left text-sm"><thead className="text-slate-400"><tr><th>Niche</th><th>Opportunity</th><th>Confidence</th><th>Demand</th><th>Competition gap</th><th>Social</th><th>Sources</th><th>Created</th></tr></thead><tbody>{projects.map((p) => { const report = latestReport(p); return <tr key={p.id} className="border-t border-slate-800"><td className="py-3"><Link className="font-semibold text-cyan-300" href={`/projects/${p.id}`}>{p.niche_name}</Link></td><td>{report?.opportunity_score ?? '—'}</td><td>{p.signal?.confidence_score ?? '—'}</td><td>{p.signal?.proven_demand ?? '—'}</td><td>{p.signal?.competition_gap ?? '—'}</td><td>{p.signal?.social_media_potential ?? '—'}</td><td>{p.sources.length}</td><td>{new Date(p.created_at).toLocaleDateString()}</td></tr>; })}</tbody></table>{projects.length === 0 && <p className="py-8 text-center text-slate-400">No projects yet.</p>}</div></div>;
+}
