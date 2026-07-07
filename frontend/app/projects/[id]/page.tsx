@@ -1,9 +1,13 @@
+import Link from 'next/link';
 import { api, latestReport, Project } from '../../../lib/api';
 import RunResearchButton from '../../../components/RunResearchButton';
 
 export default async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const project = await api<Project>(`/projects/${id}`);
+  const project = await api<Project>(`/projects/${id}`).catch(() => null);
+  if (!project) {
+    return <div className="card"><h1 className="text-2xl font-bold">Project unavailable</h1><p className="mt-2 text-slate-400">The API could not be reached. Check NEXT_PUBLIC_API_URL/SERVER_API_URL and backend deployment health.</p><Link href="/" className="mt-4 inline-block text-cyan-300">Back to dashboard</Link></div>;
+  }
   const report = latestReport(project);
   return <div className="space-y-6"><div className="flex items-start justify-between"><div><h1 className="text-3xl font-bold">{project.niche_name}</h1><p className="text-slate-400">Status: {project.status} · {project.sources.length} sources analyzed</p></div><RunResearchButton id={project.id} /></div><section className="grid gap-4 md:grid-cols-4">{[['Opportunity', report?.opportunity_score], ['Confidence', project.signal?.confidence_score], ['Demand', project.signal?.proven_demand], ['Competition gap', project.signal?.competition_gap]].map(([k,v]) => <div key={k as string} className="card"><p className="text-sm text-slate-400">{k}</p><p className="text-3xl font-bold">{v ?? '—'}</p></div>)}</section>{project.signal && <section className="card"><h2 className="mb-4 text-xl font-bold">Signal scores</h2><div className="grid gap-3 md:grid-cols-3">{Object.entries(project.signal).filter(([,v]) => typeof v === 'number').map(([k,v]) => <div key={k}><div className="mb-1 flex justify-between text-sm"><span>{k.replaceAll('_',' ')}</span><span>{v as number}</span></div><div className="h-2 rounded bg-slate-800"><div className="h-2 rounded bg-cyan-400" style={{ width: `${v as number}%` }} /></div></div>)}</div></section>}<section className="card"><h2 className="mb-4 text-xl font-bold">Sources collected</h2><div className="space-y-3">{project.sources.map(s => <a key={s.id} className="block rounded-xl border border-slate-800 p-3 hover:border-cyan-500" href={s.url} target="_blank"><span className="text-xs uppercase text-slate-500">{s.source_type} · relevance {s.relevance_score}</span><p className="font-semibold text-cyan-300">{s.title || s.url}</p><p className="line-clamp-2 text-sm text-slate-400">{s.raw_text}</p></a>)}</div></section>{report && <section className="card"><h2 className="mb-4 text-xl font-bold">AI research report</h2><pre className="whitespace-pre-wrap font-sans text-sm leading-6 text-slate-200">{report.report_markdown}</pre></section>}</div>;
 }

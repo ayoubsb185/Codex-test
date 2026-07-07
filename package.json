@@ -1,0 +1,12 @@
+{
+  "name": "market-intelligence-engine",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "docker compose up --build",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build",
+    "backend:dev": "uvicorn app.main:app --app-dir backend --reload",
+    "backend:check": "python -m compileall backend/app"
+  }
+}

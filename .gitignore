@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.local
+market_intel.db
+node_modules/
+.next/
+out/
+.DS_Store
